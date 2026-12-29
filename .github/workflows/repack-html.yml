@@ -24,7 +24,8 @@ jobs:
           sudo apt-get install -y -qq git g++ pkg-config libssl-dev libminizip-dev
           git clone --depth 1 https://github.com/zhlynn/zsign.git /tmp/zsign
           cd /tmp/zsign/build/linux && make clean && make
-          echo "/tmp/zsign/build/linux" >> "$GITHUB_PATH"
+          test -x /tmp/zsign/bin/zsign || { echo "::error::zsign 编译失败，未生成 /tmp/zsign/bin/zsign"; exit 1; }
+          echo "/tmp/zsign/bin" >> "$GITHUB_PATH"
 
       - name: Unzip and replace Web resources
         run: |
@@ -39,7 +40,8 @@ jobs:
 
       - name: Ad-hoc re-sign and output IPA
         run: |
-          zsign -a -f -o duzhi-trollstore.ipa "$APP"
+          /tmp/zsign/bin/zsign -a -f -o duzhi-trollstore.ipa "$APP"
+          unzip -l duzhi-trollstore.ipa | grep -q "Payload/.*\.app/Info.plist" || { echo "::error::生成的 IPA 结构不正确"; exit 1; }
           unzip -l duzhi-trollstore.ipa | head -20
 
       - uses: actions/upload-artifact@v6
