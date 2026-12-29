@@ -1,0 +1,49 @@
+# 首次云编译成功后使用：把得到的 duzhi-trollstore.ipa 放到 baseline/duzhi.ipa，
+# 以后只改 Web/ 里的 HTML，用本 Linux 工作流重签出包，完全不排 macOS 队列。
+name: Repack HTML (Linux, no macOS queue)
+on:
+  workflow_dispatch:
+
+jobs:
+  repack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check baseline IPA
+        run: |
+          test -f baseline/duzhi.ipa || {
+            echo "::error::请先把首次编译成功得到的 IPA 放到 baseline/duzhi.ipa"
+            exit 1
+          }
+          test -f Web/index.html || { echo "::error::缺少 Web/index.html"; exit 1; }
+
+      - name: Build zsign (cross-platform ad-hoc signer)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq git g++ pkg-config libssl-dev libminizip-dev
+          git clone --depth 1 https://github.com/zhlynn/zsign.git /tmp/zsign
+          cd /tmp/zsign/build/linux && make clean && make
+          echo "/tmp/zsign/build/linux" >> "$GITHUB_PATH"
+
+      - name: Unzip and replace Web resources
+        run: |
+          rm -rf work && mkdir -p work
+          unzip -q baseline/duzhi.ipa -d work
+          APP=$(find work/Payload -maxdepth 1 -name "*.app" -type d | head -1)
+          test -n "$APP" || { echo "::error::IPA 里没有 Payload/*.app"; exit 1; }
+          rm -rf "$APP/Web"
+          mkdir -p "$APP/Web"
+          cp -R Web/. "$APP/Web/"
+          echo "APP=$APP" >> "$GITHUB_ENV"
+
+      - name: Ad-hoc re-sign and output IPA
+        run: |
+          zsign -a -f -o duzhi-trollstore.ipa "$APP"
+          unzip -l duzhi-trollstore.ipa | head -20
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: duzhi-trollstore-ipa
+          path: duzhi-trollstore.ipa
+          retention-days: 30
