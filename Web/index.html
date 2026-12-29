@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="度支">
+<meta name="theme-color" content="#F2F2F7" id="themeColorMeta">
+<title>度支</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234DA3FF'/%3E%3Cstop offset='1' stop-color='%230062D6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Cpath d='M90 46L34 94H48V138H132V94H146Z' fill='%23FFFFFF'/%3E%3Cpath d='M78 138V114C78 108 83 104 90 104C97 104 102 108 102 114V138Z' fill='%230062D6'/%3E%3Cg transform='translate(128 74) rotate(-18)'%3E%3Cpath d='M0 0C12-16 34-16 40 2C26 14 8 12 0 0Z' fill='%2334C759'/%3E%3Cpath d='M6 4C18 4 30 2 38 4' stroke='%231E9E4A' stroke-width='1.6' fill='none' opacity='0.5'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#F2F2F7;--card:#FFFFFF;--blue:#007AFF;--red:#FF3B30;--green:#34C759;
+    --fill:rgba(120,120,128,0.12);--fill2:rgba(120,120,128,0.20);--sep:rgba(60,60,67,0.15);
+    --label:#000000;--label2:rgba(60,60,67,0.6);--label3:rgba(60,60,67,0.3);
+    --tabbar-bg:rgba(255,255,255,0.92);--sheet-bg:#FFFFFF;--seg-on-bg:#FFFFFF;
+    --modal-mask:rgba(0,0,0,0.4);
+    --cal-detail-bg:#F2F2F7;
+    --sys-water:#007AFF;--sys-elec:#FF9500;--sys-gas:#FF3B30;--sys-elec-text:#C77700;
+  }
+  html.dark{
+    color-scheme:dark;
+    --bg:#000000;--card:#1C1C1E;--blue:#0A84FF;--red:#FF453A;--green:#30D158;
+    --fill:rgba(120,120,128,0.36);--fill2:rgba(120,120,128,0.44);--sep:rgba(84,84,88,0.65);
+    --label:#FFFFFF;--label2:rgba(235,235,245,0.6);--label3:rgba(235,235,245,0.3);
+    --tabbar-bg:rgba(28,28,30,0.92);--sheet-bg:#1C1C1E;--seg-on-bg:#3A3A3C;
+    --modal-mask:rgba(0,0,0,0.6);
+    --cal-detail-bg:#2C2C2E;
+    --sys-water:#0A84FF;--sys-elec:#FF9F0A;--sys-gas:#FF453A;--sys-elec-text:#FF9F0A;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{background:var(--bg);color-scheme:light}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--label);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.4}
+  .app{max-width:760px;margin:0 auto;padding:20px 16px calc(104px + env(safe-area-inset-bottom))}
+
+  .hero{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:16px}
+  .hero h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.5px}
+  .hero p{margin:4px 0 0;font-size:15px;color:var(--label2)}
+
+  .mini-seg{display:flex;background:var(--fill);border-radius:8px;padding:2px}
+  .mini-seg button{border:0;background:transparent;padding:5px 9px;border-radius:6px;font-size:12px;font-weight:500;color:var(--label2);cursor:pointer;font-family:inherit;transition:all .2s}
+  .mini-seg button.on{background:var(--seg-on-bg);color:var(--label);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+
+  .seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;width:100%}
+  .seg button{flex:1;border:0;background:transparent;padding:7px 10px;border-radius:8px;font-size:13px;font-weight:500;color:var(--label2);cursor:pointer;font-family:inherit;transition:all .2s}
+  .seg button.on{background:var(--seg-on-bg);color:var(--label);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .seg-sm button{padding:6px 4px;font-size:11.5px}
+
+  .page{display:none}
+  .page.active{display:block}
+
+  .month-summary{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+  .month-label{font-size:13px;color:var(--label2);margin-bottom:2px}
+  .month-value{font-size:36px;font-weight:700;letter-spacing:-1px;font-feature-settings:"tnum";line-height:1.1}
+  .month-unit{font-size:16px;font-weight:500;color:var(--label2);margin-left:4px;letter-spacing:0}
+  .month-diff{display:flex;align-items:center;gap:5px;font-size:13px;margin-top:8px;font-feature-settings:"tnum";flex-wrap:wrap}
+  .month-diff .arrow{font-size:15px;font-weight:700;line-height:1}
+  .month-diff .amount{font-weight:600}
+  .month-diff .pct{font-weight:500;opacity:.9}
+  .month-diff.up{color:var(--red)}
+  .month-diff.down{color:var(--green)}
+  .month-diff.flat{color:var(--label3)}
+  .month-diff .na{color:var(--label3);font-weight:400}
+  .month-parts{display:flex;gap:14px;margin-top:12px;font-size:12px;color:var(--label2);flex-wrap:wrap}
+  .month-part{display:inline-flex;align-items:center;gap:4px;font-feature-settings:"tnum"}
+  .month-part .sys-icon{width:18px;height:18px;border-radius:5px}
+  .month-part .sys-icon svg{width:11px;height:11px}
+
+  .cards{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:20px}
+  @media(min-width:640px){.cards{grid-template-columns:repeat(3,1fr)}}
+  .card{background:var(--card);border-radius:16px;padding:16px}
+  .card-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .sys-icon{width:32px;height:32px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+  .sys-icon svg{width:18px;height:18px;display:block}
+  .card-name{font-size:15px;font-weight:600}
+  .card-date{margin-left:auto;font-size:12px;color:var(--label3)}
+  .card-month-label{font-size:12px;color:var(--label3);margin-bottom:2px}
+  .card-value{font-size:32px;font-weight:700;letter-spacing:-.8px;font-feature-settings:"tnum";line-height:1.1}
+  .card-unit{font-size:15px;font-weight:500;color:var(--label2);margin-left:4px;letter-spacing:0}
+  .card-qty{font-size:16px;font-weight:500;color:var(--label2);margin-top:4px;font-feature-settings:"tnum"}
+
+  .month-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .month-deltas{font-size:11px;color:var(--label3);line-height:1.9;flex:1;min-width:0}
+  .delta-line{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}
+  .delta-label{color:var(--label3);flex:none}
+  .month-values{text-align:right;flex:none}
+
+  .delta{font-feature-settings:"tnum"}
+  .delta.up{color:var(--red)}
+  .delta.down{color:var(--green)}
+  .delta.flat{color:var(--label3)}
+
+  .card-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--sep)}
+  .cs label{display:block;font-size:11px;color:var(--label3);margin-bottom:3px}
+  .cs b{font-size:13px;font-weight:600;font-feature-settings:"tnum";display:flex;align-items:baseline;gap:2px}
+  .cs b+b{margin-top:2px}
+  .cs i{font-style:normal;font-size:10px;font-weight:500;color:var(--label3)}
+
+  .tier-bar{margin-top:12px;padding-top:12px;border-top:1px solid var(--sep)}
+  .tier-bar-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+  .tier-bar-name{font-size:11px;color:var(--label2);font-weight:500;font-feature-settings:"tnum"}
+  .tier-bar-info{font-size:11px;color:var(--label3);font-feature-settings:"tnum";margin-bottom:6px}
+  .tier-bar-track{height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
+  .tier-bar-fill{height:100%;border-radius:3px;transition:width .3s}
+
+  .panel{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .panel-head h2{margin:0;font-size:17px;font-weight:600}
+  .panel-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .hint{font-size:13px;color:var(--label3)}
+
+  .legend{display:flex;gap:8px;margin-bottom:12px}
+  .legend button{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--fill);color:var(--label2);padding:5px 12px 5px 6px;border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s}
+  .legend button .sys-icon{width:20px;height:20px;border-radius:6px}
+  .legend button .sys-icon svg{width:12px;height:12px}
+  .legend button.off{opacity:.4}
+  .legend button.on{color:var(--label);background:var(--fill2)}
+
+  .chart-wrap{position:relative;width:100%}
+  #chart svg{display:block;width:100%;height:auto}
+  .empty{padding:36px 10px;text-align:center;color:var(--label3);font-size:15px}
+  .tooltip{position:absolute;display:none;pointer-events:none;background:rgba(28,28,30,.92);color:#fff;padding:10px 12px;border-radius:10px;font-size:13px;white-space:nowrap;z-index:5;backdrop-filter:blur(10px)}
+  .tooltip .tt-date{font-weight:600;margin-bottom:5px;font-size:13px}
+  .tooltip .tt-row{display:flex;align-items:center;gap:6px;line-height:1.7}
+  .tooltip .tt-row b{font-weight:600;font-feature-settings:"tnum"}
+  .tooltip .tt-dot{width:8px;height:8px;border-radius:50%;flex:none}
+
+  .cal-nav{display:flex;align-items:center;gap:4px}
+  .cal-btn{border:0;background:var(--fill);width:30px;height:30px;border-radius:50%;cursor:pointer;color:var(--label2);display:flex;align-items:center;justify-content:center;padding:0;transition:background .15s}
+  .cal-btn:active{background:var(--fill2)}
+  .cal-btn svg{width:16px;height:16px;display:block}
+  #calTitle{font-size:15px;font-weight:600;min-width:78px;text-align:center}
+
+  .cal-body{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;flex:1 1 280px;max-width:420px}
+  .cal-wd{text-align:center;font-size:11px;color:var(--label3);padding:4px 0 6px}
+  .cal-cell{position:relative;padding-bottom:142%;height:0;border-radius:8px;cursor:default;transition:background .12s}
+  .cal-cell.empty{visibility:hidden}
+  .cal-cell[data-day]{cursor:pointer}
+  .cal-cell.has-data:hover{background:var(--fill)}
+  .cal-cell.today .cal-num{color:var(--blue);font-weight:700}
+  .cal-cell.selected{background:var(--blue)!important}
+  .cal-cell.selected .cal-num,.cal-cell.selected .cal-cost,.cal-cell.selected .cal-arrow{color:#fff!important}
+  .cal-cell.hover:not(.selected){background:var(--fill)}
+  .cal-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px}
+  .cal-num{font-size:14px;line-height:1;color:var(--label)}
+  .cal-cost{font-size:11px;line-height:1;color:var(--label2);font-feature-settings:"tnum";font-weight:500}
+  .cal-arrow{font-size:10px;font-weight:700;line-height:1;margin-left:1px;vertical-align:top}
+  .cal-arrow.up{color:var(--red)}
+  .cal-arrow.down{color:var(--green)}
+
+  .cal-detail{flex:1 1 240px;min-width:220px;background:var(--cal-detail-bg);border-radius:12px;padding:14px 16px}
+  .cd-date{font-size:16px;font-weight:600;margin-bottom:12px;display:flex;align-items:baseline;gap:6px}
+  .cd-wd{font-size:13px;color:var(--label3);font-weight:400}
+  .cd-rows{display:flex;flex-direction:column;gap:12px}
+  .cd-item{}
+  .cd-row{display:flex;align-items:center;gap:8px;font-size:14px}
+  .cd-row .sys-icon{width:22px;height:22px;border-radius:6px}
+  .cd-row .sys-icon svg{width:13px;height:13px}
+  .cd-name{color:var(--label2)}
+  .cd-main{margin-left:auto;font-feature-settings:"tnum"}
+  .cd-main b{font-weight:600}
+  .cd-sub{font-size:12px;color:var(--label3);width:84px;text-align:right;font-feature-settings:"tnum"}
+  .cd-na{color:var(--label3)}
+  .cd-delta{font-size:11px;color:var(--label3);margin-top:4px;padding-left:30px;font-feature-settings:"tnum";line-height:1.5}
+  .cd-total{margin-top:12px;padding-top:12px;border-top:1px solid var(--sep);display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--label2)}
+  .cd-total b{font-size:17px;color:var(--label);font-feature-settings:"tnum"}
+  .cal-detail-empty{color:var(--label3);font-size:14px;padding:24px 0;text-align:center}
+
+  .tier-section{margin-bottom:16px}
+  .tier-title{font-size:14px;font-weight:600;margin-bottom:8px}
+  .tier-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:12px;color:var(--label2);flex-wrap:wrap}
+  .tier-label{width:28px;flex:none;color:var(--label3)}
+  .tier-row input{width:64px;padding:5px 6px;font-size:13px;border:0;border-radius:6px;background:var(--fill);color:var(--label);outline:none;font-family:inherit;font-feature-settings:"tnum"}
+  .tier-row input:focus{background:var(--fill2)}
+  .tier-unit{font-size:11px;color:var(--label3);white-space:nowrap}
+
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .btn{padding:10px 16px;font-size:14px;font-weight:500;font-family:inherit;border:0;border-radius:10px;background:var(--fill);color:var(--blue);cursor:pointer;transition:background .15s}
+  .btn:active{background:var(--fill2)}
+  .btn.danger{color:var(--red)}
+  .btn-like{display:inline-block}
+
+  .table-wrap{overflow-x:auto;margin:0 -16px;padding:0 16px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-weight:500;color:var(--label3);padding:8px 8px;border-bottom:1px solid var(--sep);white-space:nowrap;font-size:13px}
+  td{padding:10px 8px;border-bottom:1px solid var(--sep);white-space:nowrap;font-feature-settings:"tnum"}
+  tr:last-child td{border-bottom:0}
+  td .sys-icon{width:20px;height:20px;border-radius:6px;vertical-align:-5px;margin-right:6px}
+  td .sys-icon svg{width:12px;height:12px}
+  .del{border:0;background:transparent;color:var(--red);font-size:13px;cursor:pointer;padding:4px 8px;border-radius:6px;font-family:inherit}
+  .del:active{background:rgba(255,59,48,.15)}
+  .empty-cell{text-align:center;color:var(--label3);padding:24px}
+
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--tabbar-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--sep);padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar-inner{max-width:760px;margin:0 auto;display:flex;align-items:center;padding:6px 8px}
+  .tab-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:var(--label3);font-size:10px;font-family:inherit;padding:4px 0 6px;cursor:pointer;transition:color .15s}
+  .tab-item svg{width:22px;height:22px;display:block}
+  .tab-item.active{color:var(--blue)}
+
+  .tab-add{flex:0 0 46px;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#0A84FF,#0066D6);color:#fff;border:0;box-shadow:0 2px 8px rgba(0,122,255,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s;margin:0 4px}
+  .tab-add:active{transform:scale(.92)}
+  .tab-add svg{width:24px;height:24px;display:block}
+
+  .modal{position:fixed;inset:0;z-index:100;display:none}
+  .modal.show{display:flex}
+  .modal-bg{position:absolute;inset:0;background:var(--modal-mask);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .sheet{position:relative;background:var(--sheet-bg);width:100%;max-width:480px;margin:auto;align-self:flex-end;border-radius:20px 20px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;animation:slideUp .32s cubic-bezier(.32,.72,0,1);display:flex;flex-direction:column}
+  @media(min-width:641px){.sheet{align-self:center;border-radius:20px;padding-bottom:24px;max-width:420px}}
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .sheet-grab{width:36px;height:5px;border-radius:3px;background:var(--fill2);margin:0 auto 14px;flex:none}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .sheet-head h2{margin:0;font-size:19px;font-weight:700}
+  .sheet-close{border:0;background:var(--fill);color:var(--label2);width:30px;height:30px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;font-family:inherit}
+
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;color:var(--label2);margin-bottom:6px}
+  .field input{width:100%;padding:13px 14px;font-size:16px;border:0;border-radius:10px;background:var(--fill);color:var(--label);outline:none;font-family:inherit;transition:background .15s;color-scheme:inherit}
+  .field input:focus{background:var(--fill2)}
+
+  .seg-sys{margin-bottom:14px}
+  .seg-sys button{display:flex;align-items:center;justify-content:center;gap:6px}
+  .seg-sys .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .seg-sys button.on[data-sys="water"]{color:var(--blue)}
+  .seg-sys button.on[data-sys="elec"]{color:var(--sys-elec-text)}
+  .seg-sys button.on[data-sys="gas"]{color:var(--red)}
+
+  .primary-btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:17px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:6px;transition:transform .1s,background .15s}
+  .primary-btn:active{transform:scale(.98);filter:brightness(.92)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="hero">
+    <div>
+      <h1 id="pageTitle">度支</h1>
+      <p id="pageSub">手动录入余额 · 自动推算消耗</p>
+    </div>
+  </header>
+
+  <section class="page active" id="page-overview">
+    <section class="month-summary" id="monthSummary"></section>
+    <section class="cards" id="cards"></section>
+  </section>
+
+  <section class="page" id="page-trend">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>消耗曲线</h2>
+        <div class="panel-tools">
+          <span class="hint" id="chartHint"></span>
+          <div class="mini-seg" id="modeSeg">
+            <button data-mode="cost" class="on">费用</button>
+            <button data-mode="qty">用量</button>
+          </div>
+        </div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="seg seg-sm" id="rangeSeg" style="margin-bottom:12px">
+        <button data-range="1w" class="on">1周</button>
+        <button data-range="1m">1月</button>
+        <button data-range="3m">3月</button>
+        <button data-range="6m">半年</button>
+        <button data-range="1y">全年</button>
+        <button data-range="all">全部</button>
+      </div>
+      <div class="chart-wrap" id="chartWrap">
+        <div id="chart"></div>
+        <div class="tooltip" id="tooltip"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>日历</h2>
+        <div class="cal-nav">
+          <button id="calPrev" class="cal-btn" aria-label="上个月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <span id="calTitle"></span>
+          <button id="calNext" class="cal-btn" aria-label="下个月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="cal-body">
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-detail" id="calDetail"></div>
+      </div>
+    </section>
+  </section>
+
+  <section class="page" id="page-history">
+    <section class="panel">
+      <div class="panel-head"><h2>历史记录</h2></div>
+      <div class="table-wrap"><table id="historyTable"></table></div>
+    </section>
+  </section>
+
+  <section class="page" id="page-settings">
+    <section class="panel">
+      <div class="panel-head"><h2>外观</h2></div>
+      <div class="seg" id="themeSeg" style="max-width:420px">
+        <button data-theme="light">浅色</button>
+        <button data-theme="dark">深色</button>
+        <button data-theme="auto">跟随系统</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>阶梯单价</h2></div>
+      <div id="tierConfig"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>数据管理</h2></div>
+      <div class="actions">
+        <button class="btn" id="btnExport">导出数据</button>
+        <label class="btn btn-like">导入数据<input type="file" id="fImport" accept="application/json" hidden></label>
+        <button class="btn" id="btnDemo">载入示例</button>
+        <button class="btn danger" id="btnClear">清空</button>
+      </div>
+      <p class="hint" style="margin:12px 0 0;">数据保存在本机。换设备或清理缓存前请先导出备份。</p>
+    </section>
+  </section>
+
+</div>
+
+<nav class="tabbar" id="tabbar">
+  <div class="tabbar-inner">
+    <button class="tab-item active" data-tab="overview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>
+      <span>总览</span>
+    </button>
+    <button class="tab-item" data-tab="trend">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-6 4 3 7-9"/><path d="M4 20h16"/></svg>
+      <span>趋势</span>
+    </button>
+    <button class="tab-add" id="navAdd" aria-label="录入">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="tab-item" data-tab="history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>
+      <span>历史</span>
+    </button>
+    <button class="tab-item" data-tab="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.14.37.4.7.6 1 .3.27.7.4 1.1.4H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.6z"/></svg>
+      <span>设置</span>
+    </button>
+  </div>
+</nav>
+
+<div class="modal" id="entryModal">
+  <div class="modal-bg" data-close></div>
+  <div class="sheet">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h2>录入余额</h2>
+      <button class="sheet-close" data-close>✕</button>
+    </div>
+    <form id="entryForm">
+      <div class="seg seg-sys" id="fSysSeg">
+        <button type="button" data-sys="water" class="on"><span class="dot" style="background:var(--sys-water)"></span>水</button>
+        <button type="button" data-sys="elec"><span class="dot" style="background:var(--sys-elec)"></span>电</button>
+        <button type="button" data-sys="gas"><span class="dot" style="background:var(--sys-gas)"></span>气</button>
+      </div>
+      <div class="field"><label>日期</label><input type="date" id="fDate" required></div>
+      <div class="field"><label>当前余额（元）</label><input type="number" id="fBalance" inputmode="decimal" step="0.01" placeholder="支付宝里看到的余额" required></div>
+      <div class="field"><label>期间充值（元，可选）</label><input type="number" id="fRecharge" inputmode="decimal" step="0.01" value="0"></div>
+      <div class="field"><label>备注（可选）</label><input type="text" id="fNote" placeholder="如：支付宝查询"></div>
+      <button type="submit" class="primary-btn">保存</button>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const DAY=86400000;
+  const STORAGE_KEY='utility-board-v2';
+  const THEME_KEY='utility-board-theme-v1';
+
+  const ICON_PATHS={
+    water:'M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z',
+    elec:'M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66.19-.34.05-.08.07-.12C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.49 0 .56.33.47.51l-.07.15C12.96 17.55 11 21 11 21z',
+    gas:'M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z'
+  };
+  const ICONS={
+    water:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="${ICON_PATHS.water}"/></svg>`,
+    elec:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="${ICON_PATHS.elec}"/></svg>`,
+    gas:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="${ICON_PATHS.gas}"/></svg>`
+  };
+  const SYS={
+    water:{name:'水',full:'水费',unit:'吨',color:'#007AFF',icon:ICONS.water},
+    elec:{name:'电',full:'电费',unit:'度',color:'#FF9500',icon:ICONS.elec},
+    gas:{name:'气',full:'燃气',unit:'m³',color:'#FF3B30',icon:ICONS.gas}
+  };
+  const SYS_KEYS=['water','elec','gas'];
+
+  const SYS_COLORS={
+    light:{water:'#007AFF',elec:'#FF9500',gas:'#FF3B30'},
+    dark:{water:'#0A84FF',elec:'#FF9F0A',gas:'#FF453A'}
+  };
+
+  const CHART_COLORS={
+    light:{grid:'rgba(60,60,67,0.12)',axis:'rgba(60,60,67,0.4)',hover:'rgba(60,60,67,0.25)',gradStop:'0.30'},
+    dark:{grid:'rgba(235,235,245,0.12)',axis:'rgba(235,235,245,0.4)',hover:'rgba(235,235,245,0.3)',gradStop:'0.35'}
+  };
+
+  const DEFAULT_TIERS={
+    water:{period:'month',tiers:[{upTo:25,price:2.47},{upTo:33,price:3.15},{upTo:null,price:3.84}]},
+    elec:{period:'year',tiers:[{upTo:2160,price:0.558},{upTo:4800,price:0.608},{upTo:null,price:0.858}]},
+    gas:{period:'year',tiers:[{upTo:360,price:2.91},{upTo:1100,price:3.49},{upTo:null,price:4.37}]}
+  };
+
+  let themePref;
+  try{themePref=localStorage.getItem(THEME_KEY)||'auto'}catch(e){themePref='auto'}
+
+  function isDark(){
+    if(themePref==='light')return false;
+    if(themePref==='dark')return true;
+    return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function chartColors(){
+    return CHART_COLORS[isDark()?'dark':'light'];
+  }
+  function applyTheme(redraw){
+    const dark=isDark();
+    document.documentElement.classList.toggle('dark',dark);
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    const c=SYS_COLORS[dark?'dark':'light'];
+    SYS.water.color=c.water;
+    SYS.elec.color=c.elec;
+    SYS.gas.color=c.gas;
+    const meta=document.getElementById('themeColorMeta');
+    if(meta)meta.setAttribute('content',dark?'#000000':'#F2F2F7');
+    const seg=document.getElementById('themeSeg');
+    if(seg)seg.querySelectorAll('button').forEach(b=>{
+      b.classList.toggle('on',b.dataset.theme===themePref);
+    });
+    if(redraw)render();
+  }
+
+  function todayIdx(){const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY)}
+  function parseDate(s){return Math.round(new Date(s+'T00:00:00Z').getTime()/DAY)}
+  function fmtDate(i){return new Date(i*DAY).toISOString().slice(0,10)}
+  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  function fmtNum(v){if(v==null||!isFinite(v))return '—';const a=Math.abs(v);if(a>=100)return v.toFixed(0);if(a>=10)return v.toFixed(1);return v.toFixed(2)}
+  function fmtMoney(v){if(v==null||!isFinite(v))return '—';return Math.abs(v).toFixed(2)}
+  function axisNum(v){if(v>=1000)return (v/1000).toFixed(1)+'k';if(v>=10)return v.toFixed(0);if(v>=1)return v.toFixed(1);return v.toFixed(2)}
+  function niceMax(v){if(v<=0)return 1;const e=Math.pow(10,Math.floor(Math.log10(v)));const n=v/e;const m=n<=1?1:n<=2?2:n<=5?5:10;return m*e}
+
+  function smoothPath(pts){
+    const n=pts.length;
+    if(n===0)return '';
+    if(n===1)return `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    if(n===2)return `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}L${pts[1][0].toFixed(1)} ${pts[1][1].toFixed(1)}`;
+    const dx=[],dy=[],m=[];
+    for(let i=0;i<n-1;i++){dx[i]=pts[i+1][0]-pts[i][0];dy[i]=pts[i+1][1]-pts[i][1];m[i]=dx[i]===0?0:dy[i]/dx[i]}
+    const t=new Array(n);t[0]=m[0];t[n-1]=m[n-2];
+    for(let i=1;i<n-1;i++){
+      if(m[i-1]*m[i]<=0)t[i]=0;
+      else{const w1=2*dx[i]+dx[i-1];const w2=dx[i]+2*dx[i-1];t[i]=(w1+w2)/(w1/m[i-1]+w2/m[i])}
+    }
+    let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for(let i=0;i<n-1;i++){
+      const h=dx[i]/3;
+      d+=`C${(pts[i][0]+h).toFixed(1)} ${(pts[i][1]+t[i]*h).toFixed(1)} ${(pts[i+1][0]-h).toFixed(1)} ${(pts[i+1][1]-t[i+1]*h).toFixed(1)} ${pts[i+1][0].toFixed(1)} ${pts[i+1][1].toFixed(1)}`;
+    }
+    return d;
+  }
+
+  function deltaSpan(diff,unit,prev){
+    const isMoney=unit==='元';
+    const absVal=isMoney?Math.abs(diff).toFixed(2)+' 元':fmtNum(Math.abs(diff))+' '+unit;
+    if(!prev||prev<=0.0001){
+      if(Math.abs(diff)<0.005)return '<span class="delta flat">—</span>';
+      const dir=diff>0?'up':'down';
+      const arrow=diff>0?'↑':'↓';
+      const sign=diff>=0?'+':'';
+      return `<span class="delta ${dir}">${arrow} ${sign}${absVal}</span>`;
+    }
+    const pct=(diff/prev)*100;
+    const dir=diff>0.005?'up':(diff<-0.005?'down':'flat');
+    const arrow=dir==='up'?'↑':(dir==='down'?'↓':'—');
+    const sign=diff>=0?'+':'';
+    return `<span class="delta ${dir}">${arrow} ${sign}${absVal} (${pct>=0?'+':''}${pct.toFixed(1)}%)</span>`;
+  }
+  function deltaAmt(diff,unit,prev){
+    const isMoney=unit==='元';
+    const absVal=isMoney?Math.abs(diff).toFixed(2)+' 元':fmtNum(Math.abs(diff))+' '+unit;
+    const dir=diff>0.005?'up':(diff<-0.005?'down':'flat');
+    const arrow=dir==='up'?'↑':(dir==='down'?'↓':'—');
+    const sign=diff>=0?'+':'';
+    return `<span class="delta ${dir}">${arrow} ${sign}${absVal}</span>`;
+  }
+  function deltaPctOnly(diff,prev){
+    if(!prev||prev<=0.0001)return '<span class="delta flat">—</span>';
+    const pct=(diff/prev)*100;
+    const dir=diff>0.005?'up':(diff<-0.005?'down':'flat');
+    const arrow=dir==='up'?'↑':(dir==='down'?'↓':'—');
+    const sign=pct>=0?'+':'';
+    return `<span class="delta ${dir}">${arrow} ${sign}${pct.toFixed(1)}%</span>`;
+  }
+  function deltaPctParen(diff,prev){
+    if(!prev||prev<=0.0001)return '';
+    const pct=(diff/prev)*100;
+    const dir=diff>0.005?'up':(diff<-0.005?'down':'flat');
+    const sign=pct>=0?'+':'';
+    return `<span class="delta ${dir}">(${sign}${pct.toFixed(1)}%)</span>`;
+  }
+
+  function defaultState(){
+    return {tiers:JSON.parse(JSON.stringify(DEFAULT_TIERS)),startQty:{water:0,elec:0,gas:0},readings:{water:[],elec:[],gas:[]}};
+  }
+  function loadState(){
+    try{
+      const raw=localStorage.getItem(STORAGE_KEY);
+      if(!raw)return defaultState();
+      const data=JSON.parse(raw);
+      const base=defaultState();
+      return{
+        tiers:data.tiers||base.tiers,
+        startQty:Object.assign(base.startQty,data.startQty||{}),
+        readings:{water:data.readings?.water||[],elec:data.readings?.elec||[],gas:data.readings?.gas||[]}
+      };
+    }catch(e){return defaultState()}
+  }
+  function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}catch(e){console.warn('保存失败',e)}}
+
+  let state=loadState();
+  const now0=new Date();
+  const ui={
+    tab:'overview',
+    mode:'cost',
+    range:'1w',
+    visible:{water:true,elec:true,gas:true},
+    hoverDay:null,
+    calMonth:`${now0.getFullYear()}-${String(now0.getMonth()+1).padStart(2,'0')}`,
+    calSelected:null,
+    calHover:null
+  };
+  let chartMeta=null;
+
+  function cumulativeCost(sys,q){
+    const tiers=state.tiers[sys].tiers;
+    let cost=0,prev=0;
+    for(const t of tiers){
+      if(q<=prev)break;
+      if(t.upTo==null){cost+=(q-prev)*t.price;break}
+      const upper=Math.min(q,t.upTo);
+      cost+=(upper-prev)*t.price;
+      prev=t.upTo;
+      if(q<=t.upTo)break;
+    }
+    return cost;
+  }
+  function solveDeltaQ(sys,Q0,C){
+    if(C<=0)return 0;
+    const firstPrice=state.tiers[sys].tiers[0].price;
+    let lo=0,hi=Math.max(C/firstPrice*2,1);
+    let iter=0;
+    while(cumulativeCost(sys,Q0+hi)-cumulativeCost(sys,Q0)<C&&iter<60){hi*=2;iter++}
+    for(let i=0;i<60;i++){
+      const mid=(lo+hi)/2;
+      if(cumulativeCost(sys,Q0+mid)-cumulativeCost(sys,Q0)<C)lo=mid;
+      else hi=mid;
+    }
+    return (lo+hi)/2;
+  }
+  function getPeriodKey(sys,dateStr){
+    return state.tiers[sys].period==='month'?dateStr.slice(0,7):dateStr.slice(0,4);
+  }
+  function getTierInfo(sys,usage){
+    const tiers=state.tiers[sys].tiers;
+    let prev=0;
+    for(let i=0;i<tiers.length;i++){
+      const t=tiers[i];
+      const upper=t.upTo==null?Infinity:t.upTo;
+      if(usage<=upper){
+        const cap=upper===Infinity?Infinity:upper-prev;
+        const used=usage-prev;
+        const remaining=upper===Infinity?Infinity:upper-usage;
+        return{index:i,label:['一','二','三','四'][i]+'档',price:t.price,used:Math.max(0,used),cap,remaining:Math.max(0,remaining),lower:prev,upper};
+      }
+      prev=upper;
+    }
+    return null;
+  }
+
+  function analyze(sys){
+    const rs=(state.readings[sys]||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+    const intervals=[];
+    let cumQty=state.startQty[sys]||0;
+    let currentPeriod=null;
+
+    for(let i=1;i<rs.length;i++){
+      const a=rs[i-1],b=rs[i];
+      const d0=parseDate(a.date),d1=parseDate(b.date);
+      const days=d1-d0;
+      if(days<=0)continue;
+      const raw=Number(a.balance)+(Number(b.recharge)||0)-Number(b.balance);
+      const valid=raw>=-0.005;
+      const cost=valid?Math.max(raw,0):0;
+
+      const period=getPeriodKey(sys,b.date);
+      if(period!==currentPeriod){currentPeriod=period;cumQty=state.startQty[sys]||0}
+
+      let qty=0;
+      if(valid&&cost>0){qty=solveDeltaQ(sys,cumQty,cost);cumQty+=qty}
+
+      intervals.push({from:a.date,to:b.date,days,cost,valid,qty,cumQty,period,dailyCost:cost/days,dailyQty:qty/days});
+    }
+
+    const series=[];
+    if(rs.length>=2){
+      const map=new Map();
+      for(const it of intervals){
+        if(!it.valid)continue;
+        const pc=it.cost/it.days,pq=it.qty/it.days;
+        const d0=parseDate(it.from),d1=parseDate(it.to);
+        for(let d=d0+1;d<=d1;d++)map.set(d,{cost:pc,qty:pq});
+      }
+      const start=parseDate(rs[0].date);
+      const end=parseDate(rs[rs.length-1].date);
+      for(let d=start+1;d<=end;d++){
+        const v=map.get(d)||{cost:0,qty:0};
+        series.push({day:d,cost:v.cost,qty:v.qty});
+      }
+    }
+
+    const validIntervals=intervals.filter(it=>it.valid);
+    let maxCost=null,minCost=null,maxQty=null,minQty=null;
+    for(const it of validIntervals){
+      if(!maxCost||it.dailyCost>maxCost.dailyCost)maxCost=it;
+      if(!minCost||it.dailyCost<minCost.dailyCost)minCost=it;
+      if(!maxQty||it.dailyQty>maxQty.dailyQty)maxQty=it;
+      if(!minQty||it.dailyQty<minQty.dailyQty)minQty=it;
+    }
+
+    const lastValid=validIntervals[validIntervals.length-1];
+    const currentPeriodUsage=lastValid?{period:lastValid.period,usage:lastValid.cumQty,date:lastValid.to}:null;
+
+    return{
+      rs,intervals,validIntervals,series,
+      maxCost,minCost,maxQty,minQty,
+      last:rs[rs.length-1]||null,
+      totalCost:validIntervals.reduce((s,it)=>s+it.cost,0),
+      totalQty:validIntervals.reduce((s,it)=>s+it.qty,0),
+      currentPeriodUsage
+    };
+  }
+
+  function getMonthRanges(){
+    const today=todayIdx();
+    const td=new Date(today*DAY);
+    const curY=td.getUTCFullYear(),curM=td.getUTCMonth()+1,curD=td.getUTCDate();
+    let prevM=curM-1,prevY=curY;
+    if(prevM===0){prevM=12;prevY--}
+    const prevDays=new Date(Date.UTC(prevY,prevM,0)).getUTCDate();
+    const prevRefDay=Math.min(curD,prevDays);
+    return{
+      curY,curM,
+      curStart:Math.round(Date.UTC(curY,curM-1,1)/DAY),
+      curEnd:today,
+      prevStart:Math.round(Date.UTC(prevY,prevM-1,1)/DAY),
+      prevEnd:Math.round(Date.UTC(prevY,prevM-1,prevRefDay)/DAY)
+    };
+  }
+
+  function renderMonthSummary(){
+    const el=document.getElementById('monthSummary');
+    const r=getMonthRanges();
+    let curTotal=0,prevTotal=0;
+    const parts=[];
+    for(const sys of SYS_KEYS){
+      const a=analyze(sys);
+      let c=0,p=0;
+      for(const pt of a.series){
+        if(pt.day>=r.curStart&&pt.day<=r.curEnd)c+=pt.cost;
+        if(pt.day>=r.prevStart&&pt.day<=r.prevEnd)p+=pt.cost;
+      }
+      curTotal+=c;prevTotal+=p;
+      parts.push({sys,cost:c});
+    }
+
+    const hasCur=curTotal>0.005;
+    const hasPrev=prevTotal>0.005;
+    const diff=curTotal-prevTotal;
+    const pct=hasPrev?(diff/prevTotal)*100:null;
+
+    let diffHtml='';
+    if(!hasPrev&&hasCur){
+      diffHtml=`<div class="month-diff flat"><span class="na">较上月 —（上月同期无数据）</span></div>`;
+    }else if(!hasPrev&&!hasCur){
+      diffHtml=`<div class="month-diff flat"><span class="na">较上月 —</span></div>`;
+    }else{
+      const dir=diff>0.005?'up':(diff<-0.005?'down':'flat');
+      const arrow=dir==='up'?'↑':(dir==='down'?'↓':'—');
+      const sign=diff>=0?'+':'';
+      diffHtml=`<div class="month-diff ${dir}">
+        <span class="arrow">${arrow}</span>
+        <span>较上月</span>
+        <span class="amount">${sign}${fmtMoney(diff)} 元</span>
+        <span class="pct">(${pct>=0?'+':''}${pct.toFixed(1)}%)</span>
+      </div>`;
+    }
+
+    const title=`${r.curY} 年 ${r.curM} 月累计费用`;
+    el.innerHTML=`
+      <div class="month-label">${title}</div>
+      <div class="month-value">${hasCur?fmtMoney(curTotal):'—'}<span class="month-unit">元</span></div>
+      ${diffHtml}
+      <div class="month-parts">
+        ${parts.map(p=>`<span class="month-part"><span class="sys-icon" style="background:${SYS[p.sys].color}">${SYS[p.sys].icon}</span>${SYS[p.sys].name} ${fmtMoney(p.cost)}</span>`).join('')}
+      </div>
+    `;
+  }
+
+  function renderCards(){
+    const el=document.getElementById('cards');
+    const r=getMonthRanges();
+    let html='';
+    for(const sys of SYS_KEYS){
+      const info=SYS[sys];
+      const a=analyze(sys);
+      const avgCost=a.series.length>0?a.totalCost/a.series.length:0;
+      const avgQty=a.series.length>0?a.totalQty/a.series.length:0;
+      const dateTxt=a.last?a.last.date.slice(5):'暂无记录';
+
+      let curCost=0,curQty=0,prevCost=0,prevQty=0;
+      for(const pt of a.series){
+        if(pt.day>=r.curStart&&pt.day<=r.curEnd){curCost+=pt.cost;curQty+=pt.qty}
+        if(pt.day>=r.prevStart&&pt.day<=r.prevEnd){prevCost+=pt.cost;prevQty+=pt.qty}
+      }
+      const hasCur=curCost>0.005;
+      const costDelta=deltaSpan(curCost-prevCost,'元',prevCost);
+      const qtyDelta=deltaSpan(curQty-prevQty,info.unit,prevQty);
+      const pctOnly=deltaPctOnly(curCost-prevCost,prevCost);
+
+      let tierHtml='';
+      if(a.currentPeriodUsage){
+        const ti=getTierInfo(sys,a.currentPeriodUsage.usage);
+        if(ti){
+          const periodLabel=state.tiers[sys].period==='month'
+            ? a.currentPeriodUsage.period.slice(0,4)+'年'+parseInt(a.currentPeriodUsage.period.slice(5))+'月'
+            : a.currentPeriodUsage.period+'年';
+          let pct=100;
+          if(ti.cap!==Infinity&&ti.cap>0)pct=Math.min(100,(ti.used/ti.cap)*100);
+          const remainTxt=ti.remaining===Infinity?'无上限':fmtNum(ti.remaining)+' '+info.unit;
+          tierHtml=`
+            <div class="tier-bar">
+              <div class="tier-bar-head">
+                <span class="tier-bar-name">${periodLabel} · ${ti.label} · ${ti.price} 元/${info.unit}</span>
+              </div>
+              <div class="tier-bar-info">已用 ${fmtNum(ti.used)} ${info.unit} · 剩余 ${remainTxt}</div>
+              <div class="tier-bar-track">
+                <div class="tier-bar-fill" style="width:${pct.toFixed(1)}%;background:${info.color}"></div>
+              </div>
+            </div>`;
+        }
+      }
+
+      html+=`
+        <div class="card">
+          <div class="card-top">
+            <div class="sys-icon" style="background:${info.color}">${info.icon}</div>
+            <div class="card-name">${info.full}</div>
+            <div class="card-date">${dateTxt}</div>
+          </div>
+
+          <div class="card-month-label">${r.curM}月累计</div>
+          <div class="month-row">
+            <div class="month-deltas">
+              <div class="delta-line"><span class="delta-label">费用较上月</span>${costDelta}</div>
+              <div class="delta-line"><span class="delta-label">用量较上月</span>${qtyDelta}</div>
+              <div class="delta-line"><span class="delta-label">变化率</span>${pctOnly}</div>
+            </div>
+            <div class="month-values">
+              <div class="card-value">${hasCur?fmtMoney(curCost):'—'}<span class="card-unit">元</span></div>
+              <div class="card-qty">${hasCur?fmtNum(curQty)+' '+info.unit:'—'}</div>
+            </div>
+          </div>
+
+          <div class="card-stats">
+            <div class="cs"><label>日均</label>
+              <b>${fmtNum(avgCost)}<i>元</i></b>
+              <b>${fmtNum(avgQty)}<i>${info.unit}</i></b>
+            </div>
+            <div class="cs"><label>单日最大</label>
+              <b>${a.maxCost?fmtNum(a.maxCost.dailyCost):'—'}<i>元</i></b>
+              <b>${a.maxQty?fmtNum(a.maxQty.dailyQty):'—'}<i>${info.unit}</i></b>
+            </div>
+            <div class="cs"><label>单日最小</label>
+              <b>${a.minCost?fmtNum(a.minCost.dailyCost):'—'}<i>元</i></b>
+              <b>${a.minQty?fmtNum(a.minQty.dailyQty):'—'}<i>${info.unit}</i></b>
+            </div>
+          </div>
+
+          ${tierHtml}
+        </div>`;
+    }
+    el.innerHTML=html;
+  }
+
+  function renderLegend(){
+    const el=document.getElementById('legend');
+    el.innerHTML=SYS_KEYS.map(sys=>{
+      const info=SYS[sys];
+      return `<button data-sys="${sys}" class="${ui.visible[sys]?'on':'off'}">
+        <span class="sys-icon" style="background:${info.color}">${info.icon}</span>${info.name}
+      </button>`;
+    }).join('');
+  }
+
+  const RANGE_DAYS={'1w':7,'1m':30,'3m':90,'6m':180,'1y':365,'all':Infinity};
+
+  function renderChart(){
+    const host=document.getElementById('chart');
+    const wrap=document.getElementById('chartWrap');
+    const tip=document.getElementById('tooltip');
+    if(!wrap||wrap.clientWidth===0){if(tip)tip.style.display='none';chartMeta=null;return}
+    const W=Math.max(wrap.clientWidth,300);
+    const H=window.innerWidth<640?250:340;
+    const pad={l:46,r:14,t:14,b:30};
+    const iw=W-pad.l-pad.r;
+    const ih=H-pad.t-pad.b;
+    const cc=chartColors();
+
+    const rangeDays=RANGE_DAYS[ui.range];
+    const allSeries={};
+    let globalMaxDay=-Infinity;
+    for(const s of SYS_KEYS){
+      const a=analyze(s);
+      allSeries[s]=a;
+      if(a.series.length)globalMaxDay=Math.max(globalMaxDay,a.series[a.series.length-1].day);
+    }
+    const minFilter=rangeDays===Infinity?-Infinity:globalMaxDay-rangeDays+1;
+
+    const list=[];
+    let minDay=Infinity,maxDay=-Infinity,maxVal=0;
+    for(const s of SYS_KEYS){
+      if(!ui.visible[s])continue;
+      const a=allSeries[s];
+      if(!a.series.length)continue;
+      const filtered=a.series.filter(p=>p.day>=minFilter);
+      if(!filtered.length)continue;
+      const vals=filtered.map(p=>ui.mode==='cost'?p.cost:p.qty);
+      const days=filtered.map(p=>p.day);
+      list.push({sys:s,days,vals,color:SYS[s].color,name:SYS[s].name});
+      minDay=Math.min(minDay,days[0]);
+      maxDay=Math.max(maxDay,days[days.length-1]);
+      for(const v of vals)if(v>maxVal)maxVal=v;
+    }
+
+    if(!list.length){
+      host.innerHTML='<div class="empty">同一系统录入两条余额后即可生成曲线</div>';
+      tip.style.display='none';chartMeta=null;return;
+    }
+
+    const span=Math.max(maxDay-minDay,1);
+    const top=niceMax(maxVal);
+    const x=d=>pad.l+((d-minDay)/span)*iw;
+    const y=v=>pad.t+ih-(v/top)*ih;
+    chartMeta={minDay,maxDay,span,pad,iw,ih};
+
+    let svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+    svg+='<defs>';
+    for(const s of list){
+      svg+=`<linearGradient id="grad-${s.sys}" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="${s.color}" stop-opacity="${cc.gradStop}"/>
+        <stop offset="100%" stop-color="${s.color}" stop-opacity="0"/>
+      </linearGradient>`;
+    }
+    svg+='</defs>';
+
+    for(let i=0;i<=4;i++){
+      const v=top*i/4,yy=y(v);
+      svg+=`<line x1="${pad.l}" y1="${yy.toFixed(1)}" x2="${W-pad.r}" y2="${yy.toFixed(1)}" stroke="${cc.grid}"/>`;
+      svg+=`<text x="${pad.l-6}" y="${(yy+4).toFixed(1)}" text-anchor="end" font-size="11" fill="${cc.axis}">${axisNum(v)}</text>`;
+    }
+    const tickCount=Math.min(5,Math.max(2,Math.floor(iw/80)));
+    for(let i=0;i<tickCount;i++){
+      const d=Math.round(minDay+span*i/(tickCount-1));
+      svg+=`<text x="${x(d).toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="11" fill="${cc.axis}">${fmtDate(d).slice(5)}</text>`;
+    }
+
+    const hd=ui.hoverDay;
+    if(hd!=null&&hd>=minDay&&hd<=maxDay){
+      svg+=`<line x1="${x(hd).toFixed(1)}" y1="${pad.t}" x2="${x(hd).toFixed(1)}" y2="${pad.t+ih}" stroke="${cc.hover}" stroke-dasharray="3 3"/>`;
+    }
+
+    for(const s of list){
+      const pts=s.days.map((d,i)=>[x(d),y(s.vals[i])]);
+      if(pts.length<2)continue;
+      let areaPath=smoothPath(pts);
+      areaPath+=` L${pts[pts.length-1][0].toFixed(1)} ${(pad.t+ih).toFixed(1)}`;
+      areaPath+=` L${pts[0][0].toFixed(1)} ${(pad.t+ih).toFixed(1)} Z`;
+      svg+=`<path d="${areaPath}" fill="url(#grad-${s.sys})" stroke="none"/>`;
+    }
+
+    for(const s of list){
+      const pts=s.days.map((d,i)=>[x(d),y(s.vals[i])]);
+      svg+=`<path d="${smoothPath(pts)}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
+    if(hd!=null){
+      for(const s of list){
+        const idx=s.days.indexOf(hd);
+        if(idx>=0)svg+=`<circle cx="${x(hd).toFixed(1)}" cy="${y(s.vals[idx]).toFixed(1)}" r="4.5" fill="${isDark()?'#1C1C1E':'#FFFFFF'}" stroke="${s.color}" stroke-width="2.2"/>`;
+      }
+    }
+    svg+='</svg>';
+    host.innerHTML=svg;
+
+    if(hd!=null&&hd>=minDay&&hd<=maxDay){
+      let rows=`<div class="tt-date">${fmtDate(hd)}</div>`;
+      let has=false;
+      for(const s of list){
+        const idx=s.days.indexOf(hd);
+        if(idx<0)continue;
+        has=true;
+        const unit=ui.mode==='cost'?'元':SYS[s.sys].unit;
+        rows+=`<div class="tt-row"><span class="tt-dot" style="background:${s.color}"></span>${s.name} <b>${fmtNum(s.vals[idx])}</b> ${unit}</div>`;
+      }
+      if(has){
+        tip.innerHTML=rows;tip.style.display='block';
+        const hx=x(hd),tw=tip.offsetWidth;
+        let left=hx+12;if(left+tw>W-4)left=hx-tw-12;
+        tip.style.left=Math.max(4,left)+'px';tip.style.top=(pad.t+4)+'px';
+      }else tip.style.display='none';
+    }else tip.style.display='none';
+  }
+
+  let calDailyMap=new Map();
+  let calDefaultDay=null;
+
+  function buildDailyMap(){
+    const map=new Map();
+    for(const sys of SYS_KEYS){
+      const a=analyze(sys);
+      for(const p of a.series){
+        if(!map.has(p.day))map.set(p.day,{});
+        map.get(p.day)[sys]={cost:p.cost,qty:p.qty};
+      }
+    }
+    return map;
+  }
+  function dayTotalCost(data){
+    let s=0;
+    for(const sys of SYS_KEYS)if(data&&data[sys])s+=data[sys].cost;
+    return s;
+  }
+  function pickCalDefault(dailyMap){
+    const today=todayIdx();
+    const [y,m]=ui.calMonth.split('-').map(Number);
+    const ms=Math.round(Date.UTC(y,m-1,1)/DAY);
+    const me=Math.round(Date.UTC(y,m,0)/DAY);
+    if(today>=ms&&today<=me)return today;
+    let last=null;
+    for(const d of dailyMap.keys())if(d>=ms&&d<=me&&(last==null||d>last))last=d;
+    return last!=null?last:ms;
+  }
+
+  function renderCalendarGrid(){
+    const grid=document.getElementById('calGrid');
+    const title=document.getElementById('calTitle');
+    const [y,m]=ui.calMonth.split('-').map(Number);
+    title.textContent=`${y}年${m}月`;
+    const firstDay=new Date(Date.UTC(y,m-1,1)).getUTCDay();
+    const startOffset=(firstDay+6)%7;
+    const daysInMonth=new Date(Date.UTC(y,m,0)).getUTCDate();
+    const today=todayIdx();
+    calDailyMap=buildDailyMap();
+
+    const wd=['一','二','三','四','五','六','日'];
+    let html=wd.map(w=>`<div class="cal-wd">${w}</div>`).join('');
+    for(let i=0;i<startOffset;i++)html+='<div class="cal-cell empty"></div>';
+    for(let d=1;d<=daysInMonth;d++){
+      const dayIdx=Math.round(Date.UTC(y,m-1,d)/DAY);
+      const data=calDailyMap.get(dayIdx);
+      const hasData=!!data;
+      const cost=hasData?dayTotalCost(data):0;
+      let arrow='';
+      if(hasData){
+        const prev=calDailyMap.get(dayIdx-1);
+        if(prev){
+          const diff=cost-dayTotalCost(prev);
+          if(diff>0.005)arrow='<span class="cal-arrow up">↑</span>';
+          else if(diff<-0.005)arrow='<span class="cal-arrow down">↓</span>';
+        }
+      }
+      let cls='cal-cell';
+      if(hasData)cls+=' has-data';
+      if(dayIdx===today)cls+=' today';
+      html+=`<div class="${cls}" data-day="${dayIdx}">
+        <div class="cal-inner">
+          <span class="cal-num">${d}${arrow}</span>
+          ${hasData?`<span class="cal-cost">${cost>0?fmtNum(cost):''}</span>`:''}
+        </div>
+      </div>`;
+    }
+    const total=startOffset+daysInMonth;
+    const pad=(7-total%7)%7;
+    for(let i=0;i<pad;i++)html+='<div class="cal-cell empty"></div>';
+    grid.innerHTML=html;
+
+    calDefaultDay=pickCalDefault(calDailyMap);
+    updateCalHighlight();
+  }
+
+  function updateCalHighlight(){
+    const grid=document.getElementById('calGrid');
+    const detail=document.getElementById('calDetail');
+    if(!grid)return;
+    grid.querySelectorAll('.cal-cell[data-day]').forEach(c=>{
+      const day=Number(c.dataset.day);
+      c.classList.toggle('selected',ui.calSelected===day);
+      c.classList.toggle('hover',ui.calHover===day);
+    });
+    const active=ui.calHover!=null?ui.calHover:(ui.calSelected!=null?ui.calSelected:calDefaultDay);
+    renderCalDetail(detail,active);
+  }
+
+  function renderCalDetail(el,day){
+    if(day==null){el.innerHTML='<div class="cal-detail-empty">选择或悬停日期查看当日消耗</div>';return}
+    const dateStr=fmtDate(day);
+    const dObj=new Date(day*DAY);
+    const wd=['周日','周一','周二','周三','周四','周五','周六'][dObj.getUTCDay()];
+    const data=calDailyMap.get(day)||{};
+    const prevData=calDailyMap.get(day-1)||{};
+
+    let totalCost=0,hasAny=false;
+    for(const sys of SYS_KEYS){
+      if(data[sys]){totalCost+=data[sys].cost;hasAny=true}
+    }
+
+    const items=SYS_KEYS.map(sys=>{
+      const info=SYS[sys];
+      const v=data[sys];
+      const pv=prevData[sys];
+      let deltaHtml='';
+      if(v){
+        if(pv){
+          const costDiff=v.cost-pv.cost;
+          const qtyDiff=v.qty-pv.qty;
+          const cAmt=deltaAmt(costDiff,'元',pv.cost);
+          const qAmt=deltaAmt(qtyDiff,info.unit,pv.qty);
+          const pctPart=deltaPctParen(costDiff,pv.cost);
+          deltaHtml=`较前日 ${cAmt} · ${qAmt}${pctPart?' '+pctPart:''}`;
+        }else{
+          deltaHtml='较前日 —';
+        }
+      }
+      return `<div class="cd-item">
+        <div class="cd-row">
+          <span class="sys-icon" style="background:${info.color}">${info.icon}</span>
+          <span class="cd-name">${info.name}</span>
+          <span class="cd-main">${v?`<b>${fmtNum(v.cost)}</b> 元`:'<span class="cd-na">—</span>'}</span>
+          <span class="cd-sub">${v?`${fmtNum(v.qty)} ${info.unit}`:''}</span>
+        </div>
+        ${deltaHtml?`<div class="cd-delta">${deltaHtml}</div>`:''}
+      </div>`;
+    }).join('');
+
+    el.innerHTML=`
+      <div class="cd-date">${dateStr}<span class="cd-wd">${wd}</span></div>
+      <div class="cd-rows">${items}</div>
+      <div class="cd-total"><span>费用合计</span><b>${hasAny?fmtNum(totalCost)+' 元':'—'}</b></div>
+    `;
+  }
+
+  function shiftMonth(delta){
+    const [y,m]=ui.calMonth.split('-').map(Number);
+    const d=new Date(Date.UTC(y,m-1+delta,1));
+    ui.calMonth=`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}`;
+    ui.calSelected=null;ui.calHover=null;
+    renderCalendarGrid();
+  }
+
+  function renderHistory(){
+    const rows=[];
+    for(const sys of SYS_KEYS)for(const r of (state.readings[sys]||[]))rows.push(Object.assign({sys},r));
+    rows.sort((a,b)=>b.date.localeCompare(a.date)||a.sys.localeCompare(b.sys));
+    const table=document.getElementById('historyTable');
+    if(!rows.length){table.innerHTML='<tbody><tr><td class="empty-cell">暂无记录</td></tr></tbody>';return}
+    table.innerHTML=
+      '<thead><tr><th>系统</th><th>日期</th><th>余额</th><th>充值</th><th>备注</th><th></th></tr></thead><tbody>'+
+      rows.map(r=>`<tr>
+        <td><span class="sys-icon" style="background:${SYS[r.sys].color}">${SYS[r.sys].icon}</span>${SYS[r.sys].name}</td>
+        <td>${r.date}</td>
+        <td>${Number(r.balance).toFixed(2)}</td>
+        <td>${r.recharge?Number(r.recharge).toFixed(2):'—'}</td>
+        <td>${esc(r.note||'')}</td>
+        <td><button class="del" data-sys="${r.sys}" data-date="${r.date}">删除</button></td>
+      </tr>`).join('')+'</tbody>';
+    table.querySelectorAll('.del').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const sys=btn.dataset.sys,date=btn.dataset.date;
+        state.readings[sys]=state.readings[sys].filter(r=>r.date!==date);
+        saveState();render();
+      });
+    });
+  }
+
+  function renderTierConfig(){
+    const el=document.getElementById('tierConfig');
+    let html='';
+    for(const sys of SYS_KEYS){
+      const info=SYS[sys];
+      const cfg=state.tiers[sys];
+      const unit=info.unit;
+      html+=`<div class="tier-section">
+        <div class="tier-title">${info.full}（按${cfg.period==='month'?'月':'年'}）</div>`;
+      for(let i=0;i<cfg.tiers.length;i++){
+        const t=cfg.tiers[i];
+        html+=`<div class="tier-row">
+          <span class="tier-label">${['一','二','三'][i]}档</span>
+          ${t.upTo!=null?`<input type="number" step="1" min="0" data-sys="${sys}" data-idx="${i}" data-field="upTo" value="${t.upTo}"><span class="tier-unit">${unit}以内</span>`:'<span class="tier-unit">以上</span>'}
+          <input type="number" step="0.001" min="0" data-sys="${sys}" data-idx="${i}" data-field="price" value="${t.price}"><span class="tier-unit">元/${unit}</span>
+        </div>`;
+      }
+      html+=`<div class="tier-row">
+        <span class="tier-label">起始</span>
+        <input type="number" step="0.01" min="0" data-sys="${sys}" data-field="startQty" value="${state.startQty[sys]}"><span class="tier-unit">${unit}（本周期已用，用于校准）</span>
+      </div></div>`;
+    }
+    el.innerHTML=html;
+
+    el.querySelectorAll('input').forEach(inp=>{
+      inp.addEventListener('change',()=>{
+        const sys=inp.dataset.sys,field=inp.dataset.field;
+        const v=parseFloat(inp.value);
+        if(isNaN(v)||v<0){inp.value=field==='startQty'?state.startQty[sys]:state.tiers[sys].tiers[inp.dataset.idx][field];return}
+        if(field==='startQty')state.startQty[sys]=v;
+        else state.tiers[sys].tiers[parseInt(inp.dataset.idx)][field]=v;
+        saveState();render();
+      });
+    });
+  }
+
+  function render(){
+    renderMonthSummary();
+    renderLegend();
+    renderCards();
+    renderChart();
+    renderCalendarGrid();
+    renderHistory();
+    updateChartHint();
+  }
+
+  function updateChartHint(){
+    const hint=document.getElementById('chartHint');
+    if(hint)hint.textContent=ui.mode==='cost'?'单日费用（元）':'单日用量';
+  }
+
+  function setTab(tab){
+    ui.tab=tab;
+    document.querySelectorAll('.page').forEach(p=>{
+      p.classList.toggle('active',p.id==='page-'+tab);
+    });
+    document.querySelectorAll('.tab-item').forEach(b=>{
+      b.classList.toggle('active',b.dataset.tab===tab);
+    });
+    const titles={
+      overview:['度支','手动录入余额 · 自动推算消耗'],
+      trend:['趋势','消耗曲线与日历'],
+      history:['历史记录','按日期查看录入'],
+      settings:['设置','外观、阶梯单价与数据管理']
+    };
+    const t=titles[tab]||titles.overview;
+    document.getElementById('pageTitle').textContent=t[0];
+    document.getElementById('pageSub').textContent=t[1];
+    if(tab==='trend'){
+      requestAnimationFrame(()=>{renderChart();renderCalendarGrid();});
+    }
+  }
+
+  function addReading(sys,date,balance,recharge,note){
+    if(!SYS[sys])return false;
+    const arr=state.readings[sys]||(state.readings[sys]=[]);
+    const ex=arr.find(r=>r.date===date);
+    if(ex){ex.balance=Number(balance);ex.recharge=Number(recharge)||0;ex.note=note||''}
+    else arr.push({date,balance:Number(balance),recharge:Number(recharge)||0,note:note||''});
+    saveState();return true;
+  }
+
+  window.UtilityBoard={
+    version:2,
+    addReading(sys,date,balance,recharge=0,note=''){const ok=addReading(sys,date,balance,recharge,note);if(ok)render();return ok},
+    addReadingBatch(rows){(rows||[]).forEach(r=>addReading(r.sys,r.date,r.balance,r.recharge,r.note));render();return true},
+    getState(){return JSON.parse(JSON.stringify(state))},
+    importJSON(json){
+      const data=typeof json==='string'?JSON.parse(json):json;
+      if(!data||!data.readings)throw new Error('格式不正确');
+      const base=defaultState();
+      state={tiers:data.tiers||base.tiers,startQty:Object.assign(base.startQty,data.startQty||{}),readings:{water:data.readings.water||[],elec:data.readings.elec||[],gas:data.readings.gas||[]}};
+      saveState();renderTierConfig();render();return true;
+    },
+    exportJSON(){return JSON.stringify(state,null,2)},
+    recalc:render
+  };
+
+  document.getElementById('tabbar').addEventListener('click',e=>{
+    const item=e.target.closest('.tab-item');
+    if(item){setTab(item.dataset.tab);return}
+    const add=e.target.closest('#navAdd');
+    if(add){openEntry()}
+  });
+
+  document.getElementById('themeSeg').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    themePref=b.dataset.theme;
+    try{localStorage.setItem(THEME_KEY,themePref)}catch(e){}
+    applyTheme(true);
+  });
+
+  if(window.matchMedia){
+    const mq=window.matchMedia('(prefers-color-scheme: dark)');
+    const handler=()=>{if(themePref==='auto')applyTheme(true)};
+    if(mq.addEventListener)mq.addEventListener('change',handler);
+    else if(mq.addListener)mq.addListener(handler);
+  }
+
+  document.getElementById('modeSeg').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    ui.mode=b.dataset.mode;
+    document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on',x===b));
+    ui.hoverDay=null;
+    renderChart();
+    updateChartHint();
+  });
+
+  document.getElementById('rangeSeg').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    ui.range=b.dataset.range;
+    document.querySelectorAll('#rangeSeg button').forEach(x=>x.classList.toggle('on',x===b));
+    ui.hoverDay=null;renderChart();
+  });
+
+  document.getElementById('legend').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const sys=b.dataset.sys;
+    ui.visible[sys]=!ui.visible[sys];
+    if(!SYS_KEYS.some(k=>ui.visible[k]))ui.visible[sys]=true;
+    ui.hoverDay=null;renderLegend();renderChart();
+  });
+
+  let formSys='water';
+  function openEntry(sys){
+    if(sys){formSys=sys;syncFormSys()}
+    document.getElementById('entryModal').classList.add('show');
+    document.body.style.overflow='hidden';
+    document.getElementById('fDate').value=fmtDate(todayIdx());
+  }
+  function closeEntry(){document.getElementById('entryModal').classList.remove('show');document.body.style.overflow=''}
+  function syncFormSys(){document.querySelectorAll('#fSysSeg button').forEach(b=>b.classList.toggle('on',b.dataset.sys===formSys))}
+
+  document.getElementById('fSysSeg').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    formSys=b.dataset.sys;syncFormSys();
+  });
+
+  document.getElementById('entryForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const date=document.getElementById('fDate').value;
+    const balance=parseFloat(document.getElementById('fBalance').value);
+    const recharge=parseFloat(document.getElementById('fRecharge').value)||0;
+    const note=document.getElementById('fNote').value.trim();
+    if(!date||isNaN(balance))return;
+    addReading(formSys,date,balance,recharge,note);
+    document.getElementById('fBalance').value='';
+    document.getElementById('fRecharge').value='0';
+    document.getElementById('fNote').value='';
+    document.getElementById('fDate').value=fmtDate(todayIdx());
+    closeEntry();render();
+  });
+
+  document.querySelectorAll('.modal [data-close]').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const m=el.closest('.modal');
+      if(m.id==='entryModal')closeEntry();
+    });
+  });
+
+  document.getElementById('calPrev').addEventListener('click',()=>shiftMonth(-1));
+  document.getElementById('calNext').addEventListener('click',()=>shiftMonth(1));
+
+  const calGridEl=document.getElementById('calGrid');
+  calGridEl.addEventListener('click',e=>{
+    const cell=e.target.closest('.cal-cell[data-day]');if(!cell)return;
+    const day=Number(cell.dataset.day);
+    ui.calSelected=(ui.calSelected===day)?null:day;
+    updateCalHighlight();
+  });
+  calGridEl.addEventListener('mouseover',e=>{
+    const cell=e.target.closest('.cal-cell[data-day]');if(!cell)return;
+    const day=Number(cell.dataset.day);
+    if(ui.calHover!==day){ui.calHover=day;updateCalHighlight()}
+  });
+  calGridEl.addEventListener('mouseleave',()=>{
+    if(ui.calHover!=null){ui.calHover=null;updateCalHighlight()}
+  });
+
+  document.getElementById('btnExport').addEventListener('click',()=>{
+    const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='duzhi-'+fmtDate(todayIdx())+'.json';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  });
+
+  document.getElementById('fImport').addEventListener('change',e=>{
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=()=>{try{window.UtilityBoard.importJSON(reader.result)}catch(err){alert('导入失败：'+err.message)}};
+    reader.readAsText(file);e.target.value='';
+  });
+
+  document.getElementById('btnDemo').addEventListener('click',()=>{
+    const hasData=SYS_KEYS.some(k=>(state.readings[k]||[]).length>0);
+    if(hasData&&!confirm('载入示例会覆盖现有数据，继续？'))return;
+    state=demoState();saveState();renderTierConfig();render();
+  });
+
+  document.getElementById('btnClear').addEventListener('click',()=>{
+    if(!confirm('确定清空所有记录？此操作不可撤销。'))return;
+    state=defaultState();saveState();renderTierConfig();render();
+  });
+
+  const chartWrap=document.getElementById('chartWrap');
+  let moveRaf=null;
+  chartWrap.addEventListener('mousemove',e=>{
+    if(!chartMeta||moveRaf)return;
+    moveRaf=requestAnimationFrame(()=>{
+      moveRaf=null;if(!chartMeta)return;
+      const rect=chartWrap.getBoundingClientRect();
+      const mx=e.clientX-rect.left,m=chartMeta;
+      let d=Math.round(m.minDay+((mx-m.pad.l)/m.iw)*m.span);
+      d=Math.max(m.minDay,Math.min(m.maxDay,d));
+      if(d!==ui.hoverDay){ui.hoverDay=d;renderChart()}
+    });
+  });
+  chartWrap.addEventListener('mouseleave',()=>{if(ui.hoverDay!=null){ui.hoverDay=null;renderChart()}});
+  chartWrap.addEventListener('touchstart',e=>{
+    if(!chartMeta||!e.touches[0])return;
+    const rect=chartWrap.getBoundingClientRect();
+    const mx=e.touches[0].clientX-rect.left,m=chartMeta;
+    let d=Math.round(m.minDay+((mx-m.pad.l)/m.iw)*m.span);
+    d=Math.max(m.minDay,Math.min(m.maxDay,d));
+    ui.hoverDay=d;renderChart();
+  },{passive:true});
+
+  let resizeTimer=null;
+  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(renderChart,150)});
+
+  function demoState(){
+    const today=todayIdx();
+    function mk(start,perDay,rechargeAgo,rechargeAmt){
+      const arr=[];let balance=start;
+      for(let ago=30;ago>=0;ago-=3){
+        let recharge=0;
+        if(ago===rechargeAgo){recharge=rechargeAmt;balance+=rechargeAmt}
+        arr.push({date:fmtDate(today-ago),balance:+balance.toFixed(2),recharge,note:''});
+        balance-=perDay*3;
+      }
+      return arr;
+    }
+    return{
+      tiers:JSON.parse(JSON.stringify(DEFAULT_TIERS)),
+      startQty:{water:0,elec:0,gas:0},
+      readings:{
+        water:mk(80,1.5,12,50),
+        elec:mk(150,12,15,200),
+        gas:mk(60,3,18,80)
+      }
+    };
+  }
+
+  applyTheme(false);
+  document.getElementById('fDate').value=fmtDate(todayIdx());
+  renderTierConfig();
+  render();
+  setTab('overview');
+
+})();
+</script>
+</body>
+</html>

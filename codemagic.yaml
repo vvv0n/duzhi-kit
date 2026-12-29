@@ -1,0 +1,58 @@
+# Codemagic 备选构建（与 GitHub Actions 二选一，不需要 Apple 开发者账号）
+# 默认 mac_mini_m2 走免费额度；若 M2 排队，改 instance_type 为 mac_mini_m4 走按量付费可跳过队列。
+workflows:
+  duzhi-ipa:
+    name: 度支 IPA (TrollStore)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: 检查素材
+        script: |
+          test -f Web/index.html || { echo "缺少 Web/index.html"; exit 1; }
+          test -f icon-1024.png || { echo "缺少 icon-1024.png"; exit 1; }
+      - name: 从 1024 PNG 生成全套 AppIcon
+        script: |
+          ICONSET="App/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$ICONSET"
+          gen() { sips -z "$1" "$2" icon-1024.png --out "$ICONSET/$3" >/dev/null; }
+          gen 40 40 "icon-20@2x.png"
+          gen 60 60 "icon-20@3x.png"
+          gen 58 58 "icon-29@2x.png"
+          gen 87 87 "icon-29@3x.png"
+          gen 80 80 "icon-40@2x.png"
+          gen 120 120 "icon-40@3x.png"
+          gen 120 120 "icon-60@2x.png"
+          gen 180 180 "icon-60@3x.png"
+          gen 76 76 "icon-76.png"
+          gen 152 152 "icon-76@2x.png"
+          gen 167 167 "icon-83.5@2x.png"
+          cp icon-1024.png "$ICONSET/icon-1024.png"
+      - name: 安装 XcodeGen 并生成工程
+        script: |
+          brew install xcodegen
+          xcodegen generate
+      - name: 无签名编译 arm64
+        script: |
+          xcodebuild build \
+            -project duzhi.xcodeproj \
+            -scheme duzhi \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build-out \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+      - name: Ad-hoc 签名并打 IPA
+        script: |
+          APP="build-out/Build/Products/Release-iphoneos/duzhi.app"
+          test -d "$APP" || { echo "找不到编译产物"; exit 1; }
+          rm -rf stage && mkdir -p stage/Payload
+          cp -R "$APP" stage/Payload/
+          codesign --remove-signature "stage/Payload/duzhi.app" 2>/dev/null || true
+          codesign --force --sign - --timestamp=none --generate-entitlement-der "stage/Payload/duzhi.app"
+          codesign --verify --deep --strict "stage/Payload/duzhi.app"
+          codesign -dv "stage/Payload/duzhi.app" 2>&1 | grep "Signature=adhoc"
+          (cd stage && zip -qry ../duzhi-trollstore.ipa Payload)
+    artifacts:
+      - duzhi-trollstore.ipa

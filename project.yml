@@ -1,0 +1,30 @@
+name: duzhi
+options:
+  bundleIdPrefix: com.duzhi
+  deploymentTarget:
+    iOS: "15.4"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.4"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGN_STYLE: Manual
+targets:
+  duzhi:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Web
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.duzhi.app
+        PRODUCT_NAME: duzhi
+        INFOPLIST_FILE: App/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_PREVIEWS: NO
