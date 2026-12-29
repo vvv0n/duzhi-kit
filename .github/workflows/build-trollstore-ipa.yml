@@ -1,0 +1,70 @@
+name: Build IPA for TrollStore
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check input files
+        run: |
+          test -f Web/index.html || { echo "::error::请先把 HTML 放到 Web/index.html（连同 css/js/图片）；主入口必须叫 index.html"; exit 1; }
+          test -f icon-1024.png || { echo "::error::请把 1024x1024 PNG 图标放到仓库根目录 icon-1024.png"; exit 1; }
+          file icon-1024.png
+
+      - name: Generate AppIcon sizes from 1024 PNG
+        run: |
+          ICONSET="App/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$ICONSET"
+          gen() { sips -z "$1" "$2" icon-1024.png --out "$ICONSET/$3" >/dev/null; }
+          gen 40 40 "icon-20@2x.png"
+          gen 60 60 "icon-20@3x.png"
+          gen 58 58 "icon-29@2x.png"
+          gen 87 87 "icon-29@3x.png"
+          gen 80 80 "icon-40@2x.png"
+          gen 120 120 "icon-40@3x.png"
+          gen 120 120 "icon-60@2x.png"
+          gen 180 180 "icon-60@3x.png"
+          gen 76 76 "icon-76.png"
+          gen 152 152 "icon-76@2x.png"
+          gen 167 167 "icon-83.5@2x.png"
+          cp icon-1024.png "$ICONSET/icon-1024.png"
+          ls -l "$ICONSET"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned arm64 app
+        run: |
+          xcodebuild build \
+            -project duzhi.xcodeproj \
+            -scheme duzhi \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build-out \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+
+      - name: Ad-hoc sign and pack IPA for TrollStore
+        run: |
+          APP="build-out/Build/Products/Release-iphoneos/duzhi.app"
+          test -d "$APP" || { echo "::error::找不到编译产物 $APP"; exit 1; }
+          rm -rf stage && mkdir -p stage/Payload
+          cp -R "$APP" stage/Payload/
+          codesign --remove-signature "stage/Payload/duzhi.app" 2>/dev/null || true
+          codesign --force --sign - --timestamp=none --generate-entitlement-der "stage/Payload/duzhi.app"
+          codesign --verify --deep --strict "stage/Payload/duzhi.app"
+          codesign -dv "stage/Payload/duzhi.app" 2>&1 | grep "Signature=adhoc"
+          lipo -info "stage/Payload/duzhi.app/duzhi"
+          (cd stage && zip -qry ../duzhi-trollstore.ipa Payload)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: duzhi-trollstore-ipa
+          path: duzhi-trollstore.ipa
+          retention-days: 30
