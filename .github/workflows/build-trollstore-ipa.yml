@@ -6,7 +6,7 @@ jobs:
   build:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Check input files
         run: |
@@ -63,7 +63,7 @@ jobs:
           lipo -info "stage/Payload/duzhi.app/duzhi"
           (cd stage && zip -qry ../duzhi-trollstore.ipa Payload)
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: duzhi-trollstore-ipa
           path: duzhi-trollstore.ipa
